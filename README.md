@@ -398,3 +398,73 @@ For example, the genre-average baseline achieved an MAE of 6.827 for tracks scor
 One possible explanation is the limited representation of extremely popular songs within the modeling sample.
 
 These findings demonstrate that overall evaluation metrics can conceal substantial differences in predictive accuracy across popularity ranges.
+
+## 11. Limitations
+
+Several limitations should be considered when interpreting our findings.
+
+### Dataset Representativeness
+
+The dataset was sampled across 114 musical genres and may not represent Spotify's entire music library.
+
+Tracks belonging to multiple genres also contribute to multiple genre-level exploratory summaries.
+
+### Missing Explanatory Variables
+
+Our models do not incorporate several potentially important factors influencing music popularity, including:
+
+- Artist reputation
+- Marketing expenditure
+- Playlist placement
+- Social media exposure
+- Release timing
+- Existing fan communities
+
+### Artist-Group Imbalance
+
+The largest connected artist group accounts for approximately 42.61% of the consolidated dataset.
+
+Although connected-component grouping prevents artist overlap, the uneven sizes of these groups may introduce substantial differences between training and testing distributions.
+
+### Computational Constraints
+
+Computational limitations required us to use a 20,000-track modeling sample and two-fold grouped cross-validation.
+
+Random forest parameters were fixed rather than extensively optimized through hyperparameter tuning.
+
+Consequently, our results should not be interpreted as evidence that more sophisticated models could never outperform the baseline.
+
+### Statistical Uncertainty
+
+Our bootstrap confidence intervals were calculated using fixed out-of-fold predictions rather than repeatedly retraining models.
+
+The intervals therefore do not capture all uncertainty associated with model training or alternative validation partitions.
+
+The disproportionately large artist group also limits the reliability of group-level bootstrap uncertainty estimates.
+
+### Association Rather Than Causation
+
+Our analysis uses observational data.
+
+Therefore, the relationships identified represent statistical associations rather than causal effects.
+
+We cannot conclude that changing a particular musical characteristic will cause a track to become more popular.
+
+## 12. Conclusion
+
+This project investigated whether audio characteristics improve Spotify popularity predictions beyond music genre alone and whether these relationships differ across musical genres.
+
+Our principal findings were:
+
+- Music genre provided substantial predictive information.
+- The genre-average baseline achieved better overall predictive performance than all six machine learning configurations.
+- Audio characteristics provided only marginal additional predictive improvements.
+- Relationships between audio characteristics and popularity varied considerably across genres.
+- Predicting exceptionally popular or unpopular tracks remained particularly challenging.
+- Model performance differences were sensitive to artist-group composition.
+
+Ultimately, our results suggest that there is no universal formula for predicting a hit song based on musical characteristics alone.
+
+Although genre and audio features provide useful information, broader contextual factors may be necessary to improve the prediction of music popularity.
+
+Future research could incorporate additional variables, larger modeling samples, more extensive validation procedures, and optimized machine learning models.
