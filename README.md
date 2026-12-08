@@ -468,3 +468,60 @@ Ultimately, our results suggest that there is no universal formula for predictin
 Although genre and audio features provide useful information, broader contextual factors may be necessary to improve the prediction of music popularity.
 
 Future research could incorporate additional variables, larger modeling samples, more extensive validation procedures, and optimized machine learning models.
+
+## 13. Repository Structure
+
+The repository contains the following project files:
+
+- `spotify_analysis.ipynb` — Complete project notebook containing code, exploratory visualizations, machine learning models, statistical analysis, and conclusions.
+- `requirements.txt` — Python libraries and package versions required to reproduce the analysis.
+- `README.md` — Project documentation, methodology, findings, and execution instructions.
+- `.gitignore` — Excludes temporary and automatically generated files.
+
+The original dataset is named `dataset.csv`.
+
+Model-training checkpoints are automatically generated during notebook execution and are not required in the submitted repository.
+
+## 14. How to Reproduce the Analysis
+
+### Step 1: Download the Repository
+
+Clone the repository or download its contents using GitHub's Download ZIP option.
+
+### Step 2: Obtain the Dataset
+
+Download the Spotify Tracks Dataset from:
+
+https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset
+
+Extract the dataset and place `dataset.csv` in the same directory as `spotify_analysis.ipynb`.
+
+### Step 3: Install Dependencies
+
+Install the required Python libraries using:
+
+```bash
+pip install -r requirements.txt
+```
+
+The project uses the following principal libraries:
+
+- pandas
+- NumPy
+- Matplotlib
+- Seaborn
+- NetworkX
+- scikit-learn
+- threadpoolctl
+- SciPy
+
+### Step 4: Run the Notebook
+
+Open `spotify_analysis.ipynb` using Jupyter Notebook or JupyterLab.
+
+Run all notebook cells sequentially from top to bottom.
+
+The notebook uses a fixed random seed of 42 to support reproducibility.
+
+Model training may take varying amounts of time depending on available computational resources.
+
