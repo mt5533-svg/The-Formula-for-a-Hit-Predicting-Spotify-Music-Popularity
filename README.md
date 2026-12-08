@@ -173,3 +173,228 @@ These contrasting relationships suggest that the associations between audio char
 Examining the dataset collectively may therefore obscure relationships that exist within individual genres.
 
 All exploratory visualizations and additional analyses are available in the project notebook.
+
+## 6. Machine Learning Methodology
+
+### 6.1 Modeling Sample
+
+Due to computational resource limitations on JupyterHub, we used a reproducible random sample of 20,000 unique tracks for predictive modeling.
+
+The full consolidated dataset was retained for exploratory data analysis.
+
+A fixed random seed of 42 was used to ensure reproducibility.
+
+### 6.2 Cross-Validation Strategy
+
+Rather than relying on a single train-test split, we implemented two-fold grouped cross-validation using GroupKFold.
+
+Cross-validation allowed every track in our modeling sample to receive an out-of-fold prediction.
+
+Traditional K-fold cross-validation could introduce artist overlap because tracks belonging to the same artist or connected artists might appear in both training and testing datasets.
+
+GroupKFold addressed this problem by keeping entire connected artist groups together.
+
+We verified that:
+
+- No track IDs overlapped between training and testing sets within each fold.
+- No recorded artist names overlapped between training and testing sets within each fold.
+- All model configurations were evaluated using identical validation folds.
+
+Two folds were selected due to computational limitations and the uneven sizes of the connected artist groups.
+
+Although this approach limits our ability to evaluate performance across a larger number of validation partitions, it preserves the integrity of our artist groups and allows every sampled track to receive an out-of-fold prediction.
+### 6.3 Genre-Average Baseline
+
+Before implementing machine learning models, we established a simple genre-average baseline.
+
+The baseline predicts a track's popularity using the average popularity of tracks belonging to its genre in the training dataset.
+
+For tracks belonging to multiple genres, predictions were calculated by averaging their corresponding genre-level predictions.
+
+For genres unavailable in the training data, the overall training-set popularity mean was used as a fallback.
+
+All averages were calculated exclusively from training data to avoid target leakage.
+
+This baseline provides a benchmark for determining whether more complex machine learning models offer meaningful predictive improvements.
+
+### 6.4 Machine Learning Algorithms
+
+We implemented two regression algorithms.
+
+#### Linear Regression
+
+Linear regression provides a relatively simple and interpretable approach to modeling additive relationships between predictive features and popularity.
+
+#### Random Forest Regression
+
+Random forest is an ensemble learning algorithm that constructs multiple decision trees and averages their predictions.
+
+We selected random forest because it can capture nonlinear relationships and interactions between variables.
+
+Our random forest configuration was:
+
+- Number of decision trees: 50
+- Maximum tree depth: 10
+- Minimum samples per leaf: 10
+- Random seed: 42
+- Processing jobs: 1
+
+These parameters were selected to balance model complexity and computational feasibility.
+
+### 6.5 Feature Sets
+
+For each machine learning algorithm, we evaluated three separate feature sets:
+
+| Feature Set | Description |
+|---|---|
+| Genre Only | Music genre indicators |
+| Audio Only | Ten audio characteristics |
+| Genre + Audio | Combined genre and audio characteristics |
+
+Genre information was represented using multi-hot encoding to accommodate tracks associated with multiple genres.
+
+This produced six machine learning configurations, in addition to the genre-average baseline.
+
+Comparing genre-only models against combined-feature models allowed us to investigate the additional predictive value of audio characteristics.
+
+### 6.6 Evaluation Metrics
+
+We evaluated predictive performance using three metrics:
+
+**Mean Absolute Error (MAE)**
+
+Measures the average absolute difference between predicted and actual popularity scores. Lower values indicate better performance.
+
+**Root Mean Squared Error (RMSE)**
+
+Measures prediction error while placing greater weight on larger errors.
+
+**R-squared (R²)**
+
+Measures predictive performance relative to predicting the overall observed mean.
+
+MAE was selected as our primary evaluation metric because it provides an interpretable measure of prediction error in popularity points.
+
+## 7. Model Performance and Results
+
+### 7.1 Overall Predictive Performance
+
+| Model | MAE |
+|---|---:|
+| Genre-Average Baseline | 13.040 |
+| Linear Regression - Genre + Audio | 13.073 |
+| Linear Regression - Genre Only | 13.103 |
+| Random Forest - Audio Only | 16.392 |
+| Random Forest - Genre + Audio | 16.533 |
+| Random Forest - Genre Only | 16.711 |
+| Linear Regression - Audio Only | 16.928 |
+
+Contrary to our initial expectations, the genre-average baseline achieved the lowest overall MAE.
+
+The baseline achieved:
+
+- MAE: 13.040
+- RMSE: 18.474
+- R²: 0.193
+
+The best-performing machine learning configuration was linear regression incorporating both genre and audio characteristics.
+
+However, it did not outperform the genre-average baseline.
+
+These results demonstrate that greater model complexity does not necessarily translate into greater predictive accuracy.
+
+### 7.2 Additional Predictive Value of Audio Characteristics
+
+| Algorithm | Genre Only MAE | Genre + Audio MAE | MAE Reduction | Percentage Improvement |
+|---|---:|---:|---:|---:|
+| Linear Regression | 13.103 | 13.073 | 0.030 | 0.232% |
+| Random Forest | 16.711 | 16.533 | 0.178 | 1.065% |
+
+Both algorithms experienced marginal improvements when audio characteristics were introduced.
+
+However, the magnitude of these improvements was relatively small, and neither combined-feature model outperformed the genre-average baseline.
+
+These findings suggest that audio characteristics provide limited additional predictive value beyond music genre under our chosen modeling framework.
+
+## 8. Statistical Uncertainty and Bootstrap Analysis
+
+To investigate the uncertainty surrounding differences in predictive performance, we implemented paired group-level bootstrap resampling.
+
+### 8.1 Bootstrap Methodology
+
+Our procedure involved:
+
+1. Generating out-of-fold predictions for each model.
+2. Calculating absolute prediction errors for every track.
+3. Resampling connected artist groups with replacement.
+4. Comparing the prediction errors of both models on identical resampled tracks.
+5. Calculating the difference in MAE.
+6. Repeating the procedure 1,000 times.
+7. Constructing percentile-based 95% confidence intervals.
+
+The procedure was paired because both models were evaluated on the same resampled observations.
+
+Resampling occurred at the artist-group level rather than the individual-track level to account for dependencies between connected artists.
+
+A positive MAE reduction indicates that the second model performs better than the first.
+
+### 8.2 Bootstrap Results
+
+| Comparison | MAE Reduction | Lower 95% CI | Upper 95% CI |
+|---|---:|---:|---:|
+| Linear Regression: Adding Audio | 0.030 | -0.000* | 0.097 |
+| Random Forest: Adding Audio | 0.178 | 0.082 | 0.372 |
+| Linear Regression Combined vs. Baseline | -0.033 | -0.145 | 0.201 |
+| Random Forest Combined vs. Baseline | -3.494 | -3.824 | -3.191 |
+
+*Lower confidence bound displayed to three decimal places.
+
+The confidence interval for linear regression's additional audio value reached approximately zero, suggesting uncertainty surrounding its improvement.
+
+Random forest's confidence interval was entirely positive when comparing genre-only and combined-feature models. However, its observed improvement of 0.178 popularity points was small in practical terms.
+
+Neither combined-feature model demonstrated a clear improvement over the genre-average baseline.
+
+These results highlight the importance of distinguishing statistical evidence from practical significance.
+
+## 9. Sensitivity Analysis
+
+Because the largest connected artist group represented approximately 42.61% of the consolidated dataset, we investigated whether our findings were sensitive to its presence.
+
+We compared prediction performance across:
+
+- All modeling tracks.
+- Tracks belonging exclusively to the largest connected artist group.
+- Tracks excluding the largest connected artist group.
+
+When evaluating only the largest group, adding audio characteristics slightly increased prediction errors for both algorithms.
+
+When excluding this group, the MAE reductions associated with adding audio characteristics increased to:
+
+- Linear regression: 0.070
+- Random forest: 0.315
+
+These findings demonstrate that the additional predictive value of audio characteristics depends partly on artist-group composition.
+
+This analysis used existing out-of-fold predictions rather than retraining the models after excluding the largest group.
+
+## 10. Prediction Errors Across Popularity Ranges
+
+We also investigated whether our models performed consistently across different levels of popularity.
+
+| Actual Popularity Range | Genre Baseline MAE | Linear Regression Combined MAE | Random Forest Combined MAE |
+|---|---:|---:|---:|
+| Exactly 0 | 30.423 | 30.043 | 32.365 |
+| Above 0–20 | 10.707 | 10.835 | 19.448 |
+| Above 20–40 | 6.827 | 7.170 | 7.211 |
+| Above 40–60 | 11.355 | 11.224 | 14.373 |
+| Above 60–80 | 24.086 | 23.803 | 31.645 |
+| Above 80–100 | 36.477 | 36.284 | 49.654 |
+
+Our models were generally more accurate when predicting moderately popular tracks and struggled when predicting songs at either extreme of the popularity distribution.
+
+For example, the genre-average baseline achieved an MAE of 6.827 for tracks scoring above 20 and up to 40, compared with 36.477 for tracks scoring above 80.
+
+One possible explanation is the limited representation of extremely popular songs within the modeling sample.
+
+These findings demonstrate that overall evaluation metrics can conceal substantial differences in predictive accuracy across popularity ranges.
