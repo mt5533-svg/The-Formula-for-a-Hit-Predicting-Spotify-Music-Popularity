@@ -525,3 +525,20 @@ The notebook uses a fixed random seed of 42 to support reproducibility.
 
 Model training may take varying amounts of time depending on available computational resources.
 
+## 15. Individual Team Member Contributions
+
+### Max Tian
+I mainly worked on the machine learning and statistical analysis parts of the project. After the data was cleaned and prepared, I created three different feature sets: genre only, audio characteristics only, and a combination of both. I used two-fold grouped cross-validation to make sure that artists did not overlap between the training and testing sets. I also created a genre-average baseline so that we had something to compare our machine learning models against. I trained both linear regression and random forest models and compared their performance using MAE, RMSE, and R-squared. To better understand how reliable our results were, I used bootstrap resampling to calculate confidence intervals and conducted a sensitivity analysis to see how much the largest artist group affected our results. I also looked at how well our models performed across different popularity ranges.
+
+### Jessica
+I completed the project setup and data loading, initial data exploration, data cleaning and preprocessing, and exploratory data analysis. After loading the dataset, I examined the data to look for data quality issues. Missing values were handled by removing the tracks that had missing identifiers needed for further analysis. I consolidated repeated tracks, which had consistent information apart from genre and popularity score, so I averaged the popularity score and kept all genres associated with the track as a tuple. I created a network to identify artist collaborations and group them in order to eliminate overlap between training and testing sets during cross-validation. I also explored various relationships of Spotify popularity score, genre, and audio characteristics through bar charts, correlation matrix, and other forms of visualization.
+
+### Collaborative Contributions
+We worked together throughout the project, starting with choosing our topic, finding a suitable dataset, and developing our research question. We regularly discussed our findings and made adjustments to our approach based on the results we were getting. We also worked together to interpret the results, discuss why some of our findings were different from what we initially expected, and identify the limitations of our project. Finally, we collaborated on putting together our presentation, organizing the GitHub repository, writing the README, and reviewing the notebook before submission.
+
+## 16. Acknowledgments and References
+
+Maharshi Pandya. Spotify Tracks Dataset. Kaggle.
+
+https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset
+
